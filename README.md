@@ -4,7 +4,7 @@
 
 > 仅用于学习与个人正常上网使用，请遵守学校网络管理规定，合理使用网络资源。
 
-> 电脑版（Windows）已发布：[Agoin-314260/HSTC-Campus-Login-and-ScholarTools](https://github.com/Agoin-314260/HSTC-Campus-Login-and-ScholarTools)（校园网登录 + VPN 认证 + 明暗外观 + 自启动方式可选）。
+> 电脑版（Windows）已发布：[Agoin-314260/HSTC-Campus-Login-and-ScholarTools](https://github.com/Agoin-314260/HSTC-Campus-Login-and-ScholarTools)（校园网登录 + VPN 认证 + 明暗外观 + 自启动方式可选 + 每 10 分钟完全静默检测、掉线自动重连）。
 
 ## 功能
 
