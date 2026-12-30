@@ -311,7 +311,7 @@ public class MainActivity extends Activity {
         pcLink.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openUrl("https://github.com/Agoin-314260/HSTC-campus-login");
+                openUrl("https://github.com/Agoin-314260/HSTC-Campus-Login-and-ScholarTools");
             }
         });
         linkRow.addView(pcLink);

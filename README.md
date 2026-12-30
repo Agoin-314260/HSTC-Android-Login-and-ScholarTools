@@ -4,7 +4,7 @@
 
 > 仅用于学习与个人正常上网使用，请遵守学校网络管理规定，合理使用网络资源。
 
-> 电脑版（Windows）已发布：[Agoin-314260/HSTC-campus-login](https://github.com/Agoin-314260/HSTC-campus-login)（校园网登录 + VPN 认证 + 明暗外观 + 自启动方式可选）。
+> 电脑版（Windows）已发布：[Agoin-314260/HSTC-Campus-Login-and-ScholarTools](https://github.com/Agoin-314260/HSTC-Campus-Login-and-ScholarTools)（校园网登录 + VPN 认证 + 明暗外观 + 自启动方式可选）。
 
 ## 功能
 
@@ -75,7 +75,7 @@ powershell -ExecutionPolicy Bypass -File .\ScholarToolsMobile\build.ps1
 ## 相关链接
 
 - 手机版仓库（Android）：https://github.com/Agoin-314260/HSTC-ScholarTools
-- 电脑版仓库（Windows）：https://github.com/Agoin-314260/HSTC-campus-login
+- 电脑版仓库（Windows）：https://github.com/Agoin-314260/HSTC-Campus-Login-and-ScholarTools
 - 韩山师范学院官网：https://www.hstc.edu.cn/
 - 学术资源导航门户：https://scholar.edu.cn/
 - ScholarTool 官方使用说明：https://scholartool.scholar.edu.cn/
