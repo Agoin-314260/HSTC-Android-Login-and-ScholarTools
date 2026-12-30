@@ -1,0 +1,20 @@
+# 构建产物与临时文件
+ScholarToolsMobile/build/
+ScholarToolsMobile/out/
+*.apk
+!ScholarToolsMobile.apk
+*.idsig
+*.log
+
+# 签名密钥（各人本地生成，不入库）
+ScholarToolsMobile/scholar.keystore
+*.keystore
+*.jks
+
+# 编辑器/系统
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+local.properties
