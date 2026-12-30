@@ -6,7 +6,9 @@ import android.content.ContentValues;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
@@ -23,6 +25,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -106,16 +109,10 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         root.addView(header);
 
-        TextView logo = new TextView(this);
-        logo.setText("S");
-        logo.setTextSize(22);
-        logo.setTypeface(Typeface.DEFAULT_BOLD);
-        logo.setTextColor(Color.WHITE);
-        logo.setGravity(Gravity.CENTER);
-        GradientDrawable logoBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF5AC8FA, 0xFF007AFF});
-        logoBg.setCornerRadius(dp(13));
-        logo.setBackground(logoBg);
+        // 软件内顶部图标：与应用图标同一套设计（渐变背景 + 白色学士帽 + 金色流苏）
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.ic_app_logo);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         header.addView(logo, new LinearLayout.LayoutParams(dp(46), dp(46)));
 
         LinearLayout titleCol = new LinearLayout(this);
@@ -168,6 +165,18 @@ public class MainActivity extends Activity {
         vpnPwdInput = input("VPN 认证密码（与校园网密码不同）",
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         panabitCard.addView(vpnPwdInput, inputParams());
+
+        // VPN 账号密码获取提示（账号为学号，密码来源见智慧韩师通知）
+        TextView vpnHint = new TextView(this);
+        vpnHint.setText("账号为学号；密码见智慧韩师通知「学术资源访问权限申请」：\n"
+                + "审批通过后在 scholar.edu.cn 点「忘记密码」设置（与校园网密码不同）");
+        vpnHint.setTextSize(12);
+        vpnHint.setTextColor(COLOR_SUB);
+        vpnHint.setLineSpacing(dp(2), 1f);
+        LinearLayout.LayoutParams vpnHintLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        vpnHintLp.topMargin = dp(6);
+        panabitCard.addView(vpnHint, vpnHintLp);
 
         panabitBtn = primaryButton("登录 VPN 认证", COLOR_GREEN, COLOR_GREEN_DARK, new View.OnClickListener() {
             @Override
@@ -237,35 +246,76 @@ public class MainActivity extends Activity {
         }), textButtonParams());
         root.addView(vpnCard, cardParams());
 
-        // ---------- 底部说明（一行）：左提示 + 右免责声明 ----------
-        LinearLayout footRow = new LinearLayout(this);
-        footRow.setOrientation(LinearLayout.HORIZONTAL);
-        footRow.setGravity(Gravity.CENTER_VERTICAL);
+        // ---------- 底部：赞赏码 + 反馈 / 开源 / 免责声明 / 电脑版 ----------
+        LinearLayout footer = new LinearLayout(this);
+        footer.setOrientation(LinearLayout.HORIZONTAL);
+        footer.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView info = new TextView(this);
-        info.setText("打开自动登录 · 不自动开启 VPN");
-        info.setTextSize(11);
-        info.setTextColor(COLOR_SUB);
-        info.setSingleLine(true);
-        footRow.addView(info, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView reward = new ImageView(this);
+        reward.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        try (InputStream is = getAssets().open("reward_qr.png")) {
+            reward.setImageBitmap(BitmapFactory.decodeStream(is));
+        } catch (Exception ignored) {
+        }
+        int qrSize = dp(70);
+        footer.addView(reward, new LinearLayout.LayoutParams(qrSize, qrSize));
 
-        TextView disclaimerLink = new TextView(this);
-        disclaimerLink.setText("免责声明");
-        disclaimerLink.setTextSize(11);
-        disclaimerLink.setTextColor(COLOR_PRIMARY);
-        disclaimerLink.setPadding(dp(8), dp(4), 0, dp(4));
+        LinearLayout linkCol = new LinearLayout(this);
+        linkCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams linkColLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        linkColLp.leftMargin = dp(12);
+        footer.addView(linkCol, linkColLp);
+
+        TextView feedbackLink = linkTextView("赞赏支持 · GitHub 问题反馈", 12);
+        feedbackLink.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openUrl("https://github.com/Agoin-314260/HSTC-Android-Login-and-ScholarTools/issues");
+            }
+        });
+        linkCol.addView(feedbackLink);
+
+        TextView repoLink = linkTextView("开源地址：github.com/Agoin-314260/\nHSTC-Android-Login-and-ScholarTools", 10);
+        repoLink.setSingleLine(false);
+        repoLink.setPadding(0, dp(4), 0, 0);
+        repoLink.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openUrl("https://github.com/Agoin-314260/HSTC-Android-Login-and-ScholarTools");
+            }
+        });
+        linkCol.addView(repoLink);
+
+        LinearLayout linkRow = new LinearLayout(this);
+        linkRow.setOrientation(LinearLayout.HORIZONTAL);
+        linkRow.setPadding(0, dp(5), 0, 0);
+        TextView disclaimerLink = linkTextView("免责声明", 11);
         disclaimerLink.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 showDisclaimer();
             }
         });
-        footRow.addView(disclaimerLink);
+        linkRow.addView(disclaimerLink);
+        TextView linkSep = new TextView(this);
+        linkSep.setText("  |  ");
+        linkSep.setTextSize(11);
+        linkSep.setTextColor(COLOR_HINT);
+        linkRow.addView(linkSep);
+        TextView pcLink = linkTextView("电脑版（Windows）", 11);
+        pcLink.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openUrl("https://github.com/Agoin-314260/HSTC-Campus-Login-and-ScholarTools");
+            }
+        });
+        linkRow.addView(pcLink);
+        linkCol.addView(linkRow);
 
-        LinearLayout.LayoutParams infoLp = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams footerLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        infoLp.topMargin = dp(10);
-        root.addView(footRow, infoLp);
+        footerLp.topMargin = dp(10);
+        root.addView(footer, footerLp);
 
         setContentView(scroll);
 
@@ -431,6 +481,26 @@ public class MainActivity extends Activity {
         return lp;
     }
 
+    /** 底部蓝色下划线链接文字 */
+    private TextView linkTextView(String text, float sizeSp) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextSize(sizeSp);
+        tv.setTextColor(COLOR_PRIMARY);
+        tv.setSingleLine(true);
+        tv.getPaint().setFlags(tv.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        return tv;
+    }
+
+    /** 用系统浏览器打开链接 */
+    private void openUrl(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (Exception e) {
+            Toast.makeText(this, "没有可用的浏览器", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private TextView statusView(String text, int kind) {
         TextView tv = new TextView(this);
         tv.setTextSize(12);
@@ -448,23 +518,27 @@ public class MainActivity extends Activity {
 
     /** 弹出免责声明与使用须知 */
     private void showDisclaimer() {
-        String text = "1. 仅限学习与个人正常使用：本项目为个人学习 Android 网络编程而编写，"
-                + "仅供在遵守法律法规和学校校园网管理规定的前提下用于个人正常上网，"
-                + "不得用于商业用途、非法用途或干扰校园网正常秩序。\n\n"
-                + "2. 非学校官方项目：与韩山师范学院、校园网运营商及 Scholar 服务方均无关联，"
-                + "不代表任何官方立场；相关接口、域名、证书来自公开页面与官方客户端，"
+        String text = "1. 仅限学习与个人正常使用：本项目为个人学习网络编程与协议自动化而编写，仅供在遵守法律法规和学校校园网管理规定的前提下用于个人正常上网，"
+                + "不得用于任何商业用途、非法用途或干扰校园网正常秩序的行为。\n\n"
+                + "2. 非学校官方项目：本项目与韩山师范学院、校园网运营商及 Scholar 服务方均无任何关联，"
+                + "不代表任何官方立场；涉及的接口、域名、证书等均来自公开登录页面与官方客户端，"
                 + "若相关方要求可随时停止使用并删除。\n\n"
-                + "3. 账号与密码安全：App 仅在本地使用 Android Keystore 加密保存账号密码，"
-                + "不收集、不上传任何数据；请自行妥善保管账号密码，遵守学校校园网账号使用规定，"
+                + "3. 账号与密码安全：电脑版账号密码仅经 Windows DPAPI 加密（绑定本机当前 Windows 用户）"
+                + "保存于本机注册表，手机版仅使用 Android Keystore AES-256-GCM 加密保存在本机；"
+                + "两端均不收集、不上传任何数据。请自行妥善保管账号密码，遵守学校关于校园网账号使用的规定，"
                 + "因账号外借、泄露、封禁等造成的后果由使用者自行承担。\n\n"
-                + "4. 根证书提示：为访问中转节点需手动信任内置 Scholar Root CA v1/v2。"
+                + "4. 根证书提示（手机版）：为访问中转节点需手动信任内置的 Scholar Root CA v1/v2，"
                 + "安装后访问相关中转站点时流量会经过中转节点，证书持有者具备解密相应流量的条件；"
-                + "请自行确认是否接受，重要站点只用 HTTPS 访问，不使用时建议在系统设置中移除该证书。\n\n"
-                + "5. 服务可用性：域名分流依赖第三方 DoH 接口（doh.scholar.work）、中转节点及校园网认证网关，"
-                + "本项目不对其可用性、稳定性、准确性作任何承诺，接口或校园网策略变更后可能随时失效。\n\n"
-                + "6. 责任限制：本软件按“现状”提供，不附带任何明示或暗示的担保；"
-                + "因使用或无法使用本软件造成的任何直接或间接损失，作者不承担任何责任。\n\n"
-                + "7. 使用本项目即表示您已阅读并同意以上声明；否则请勿下载、安装或使用。";
+                + "请自行确认是否接受这一风险，重要站点只用 HTTPS 访问，不使用时建议在系统设置中移除该证书。\n\n"
+                + "5. 服务可用性：登录与分流依赖校园网认证网关（hscas CAS / 门户 rz.hstc.edu.cn）"
+                + "、VPN 认证网关（Panabit / rz1.hstc.edu.cn）、第三方 DoH 接口（doh.scholar.work）"
+                + "及中转节点，本项目不对其可用性、稳定性、准确性做任何承诺，认证协议、接口或校园网策略变更后可能随时失效。\n\n"
+                + "6. 责任限制：本软件按“现状”提供，不附带任何明示或暗示的担保；因使用或无法使用本软件造成的任何直接或间接损失（包括但不限于网络中断、"
+                + "账号异常、数据丢失、设备问题等），作者不承担任何责任。\n\n"
+                + "7. 版权与致谢：部分流程与思路参考了 HexBlank/HSTC-campus-login-android、"
+                + "原桌面端 Scholar Tools（scholartools.exe）及 ScholarTool 官方使用说明，"
+                + "相关权利归各原作者所有；如涉及侵权，请联系删除。\n\n"
+                + "使用本项目即表示您已阅读并同意以上声明；否则请勿下载、安装或使用。";
         new AlertDialog.Builder(this)
                 .setTitle("免责声明与使用须知")
                 .setMessage(text)

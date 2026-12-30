@@ -35,18 +35,20 @@ $bt = Join-Path $Sdk "build-tools\35.0.0"
 $aj = Join-Path $Sdk "platforms\android-34\android.jar"
 $build = Join-Path $proj "build"
 if (Test-Path -LiteralPath $build) { Remove-Item -LiteralPath $build -Recurse -Force }
-New-Item -ItemType Directory -Force -Path "$build\classes", "$build\dex" | Out-Null
+New-Item -ItemType Directory -Force -Path "$build\classes", "$build\dex", "$build\gen" | Out-Null
 
 Write-Host "[1/6] 资源编译与打包 (aapt2)..."
 & "$bt\aapt2.exe" compile --dir "$proj\res" -o "$build\res.zip"
 if ($LASTEXITCODE -ne 0) { throw "aapt2 compile 失败" }
 & "$bt\aapt2.exe" link -o "$build\base.apk" -I $aj `
     --manifest "$proj\AndroidManifest.xml" -A "$proj\assets" -R "$build\res.zip" `
+    --java "$build\gen" `
     --min-sdk-version 26 --target-sdk-version 34 --version-code 1 --version-name 1.0
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link 失败" }
 
 Write-Host "[2/6] 编译 Java..."
-$srcs = Get-ChildItem "$proj\src" -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+$srcs = @(Get-ChildItem "$proj\src" -Recurse -Filter *.java | ForEach-Object { $_.FullName })
+$srcs += @(Get-ChildItem "$build\gen" -Recurse -Filter *.java | ForEach-Object { $_.FullName })
 & javac -encoding UTF-8 -source 8 -target 8 -bootclasspath $aj -d "$build\classes" @srcs
 if ($LASTEXITCODE -ne 0) { throw "javac 失败" }
 

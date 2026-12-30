@@ -129,33 +129,57 @@ public final class PanabitLogin {
     }
 
     private static Result doLogin(Network network, String account, String password) throws Exception {
-        // 0. 先访问一个明文页面，从网关 302 的 Location 里拿到本机会话参数（wlanuserip/clientmac/vlan）
+        // 0. 依次访问明文 HTTP 页面，从网关 302 的 Location 里拿到本机会话参数（wlanuserip/clientmac/vlan）；
+        //    某个地址连接被重置/超时（例如 doh.scholar.work 关闭 80 端口）就换下一个继续探测
+        String[] probes = {
+                "http://doh.scholar.work/",
+                "http://connect.rom.miui.com/generate_204",
+                "http://www.msftconnecttest.com/connecttest.txt",
+                "http://captive.apple.com/hotspot-detect.html"
+        };
         String wlanIp = "";
         String clientMac = "";
         String vlan = "";
-        try {
-            HttpURLConnection c = (HttpURLConnection) network.openConnection(
-                    new URL("http://doh.scholar.work/"));
-            c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(5000);
-            c.setReadTimeout(5000);
-            c.setRequestProperty("User-Agent", UA);
-            int st = c.getResponseCode();
-            String loc = c.getHeaderField("Location");
-            c.disconnect();
-            if (loc != null && st >= 300 && st < 400) {
-                wlanIp = queryParam(loc, "wlanuserip");
-                clientMac = queryParam(loc, "clientmac");
-                vlan = queryParam(loc, "vlan");
+        boolean foundRedirect = false;
+        boolean anyResponse = false;
+        for (String probeUrl : probes) {
+            try {
+                HttpURLConnection c = (HttpURLConnection) network.openConnection(new URL(probeUrl));
+                c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(5000);
+                c.setReadTimeout(5000);
+                c.setRequestProperty("User-Agent", UA);
+                int st = c.getResponseCode();
+                String loc = c.getHeaderField("Location");
+                c.disconnect();
+                anyResponse = true;
+                if (loc != null && st >= 300 && st < 400) {
+                    String ip = queryParam(loc, "wlanuserip");
+                    String mac = queryParam(loc, "clientmac");
+                    if (!ip.isEmpty() && !mac.isEmpty()) {
+                        wlanIp = ip;
+                        clientMac = mac;
+                        vlan = queryParam(loc, "vlan");
+                        foundRedirect = true;
+                        break;
+                    }
+                    // 有跳转但没带会话参数（可能是别的跳转），继续试下一个探测地址
+                    continue;
+                }
+                // 正常响应（200/204 等）：未被网关拦截，说明已通过认证
+                break;
+            } catch (Exception e) {
+                Log.i(TAG, "probe failed " + probeUrl + ": " + e.getMessage());
             }
-        } catch (Exception e) {
-            return new Result(STATUS_FAILED, "无法访问认证检测地址：" + e.getMessage());
         }
         Log.i(TAG, "redirect params ip=" + wlanIp + " mac=" + clientMac + " vlan=" + vlan);
-        if (wlanIp.isEmpty() || clientMac.isEmpty()) {
-            // 没有出现网关 302 跳转（或缺少会话参数）：说明当前已通过认证，
-            // 直接返回成功，避免用空 MAC 重复登录反而把已有会话顶掉
-            return new Result(STATUS_SUCCESS, "已在线，无需重复登录");
+        if (!foundRedirect) {
+            if (anyResponse) {
+                // 没有出现网关 302 跳转（或缺少会话参数）：说明当前已通过认证，
+                // 直接返回成功，避免用空 MAC 重复登录反而把已有会话顶掉
+                return new Result(STATUS_SUCCESS, "已在线，无需重复登录");
+            }
+            return new Result(STATUS_FAILED, "无法访问认证检测页，请确认已连接校园网 WiFi 后重试");
         }
 
         // 1. 读取认证策略：认证方式（auth1）与网关识别到的来源 IP

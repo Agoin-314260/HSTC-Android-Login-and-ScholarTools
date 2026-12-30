@@ -109,16 +109,10 @@ public class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         root.addView(header);
 
-        TextView logo = new TextView(this);
-        logo.setText("S");
-        logo.setTextSize(22);
-        logo.setTypeface(Typeface.DEFAULT_BOLD);
-        logo.setTextColor(Color.WHITE);
-        logo.setGravity(Gravity.CENTER);
-        GradientDrawable logoBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF5AC8FA, 0xFF007AFF});
-        logoBg.setCornerRadius(dp(13));
-        logo.setBackground(logoBg);
+        // 软件内顶部图标：与应用图标同一套设计（渐变背景 + 白色学士帽 + 金色流苏）
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.ic_app_logo);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         header.addView(logo, new LinearLayout.LayoutParams(dp(46), dp(46)));
 
         LinearLayout titleCol = new LinearLayout(this);
