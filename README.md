@@ -74,7 +74,7 @@ powershell -ExecutionPolicy Bypass -File .\ScholarToolsMobile\build.ps1
 
 ## 相关链接
 
-- 手机版仓库（Android）：https://github.com/Agoin-314260/HSTC-ScholarTools
+- 手机版仓库（Android）：https://github.com/Agoin-314260/HSTC-Android-Login-and-ScholarTools
 - 电脑版仓库（Windows）：https://github.com/Agoin-314260/HSTC-Campus-Login-and-ScholarTools
 - 韩山师范学院官网：https://www.hstc.edu.cn/
 - 学术资源导航门户：https://scholar.edu.cn/

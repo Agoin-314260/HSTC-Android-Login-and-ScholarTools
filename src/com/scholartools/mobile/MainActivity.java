@@ -276,17 +276,18 @@ public class MainActivity extends Activity {
         feedbackLink.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openUrl("https://github.com/Agoin-314260/HSTC-ScholarTools/issues");
+                openUrl("https://github.com/Agoin-314260/HSTC-Android-Login-and-ScholarTools/issues");
             }
         });
         linkCol.addView(feedbackLink);
 
-        TextView repoLink = linkTextView("开源地址：github.com/Agoin-314260/HSTC-ScholarTools", 10);
+        TextView repoLink = linkTextView("开源地址：github.com/Agoin-314260/\nHSTC-Android-Login-and-ScholarTools", 10);
+        repoLink.setSingleLine(false);
         repoLink.setPadding(0, dp(4), 0, 0);
         repoLink.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openUrl("https://github.com/Agoin-314260/HSTC-ScholarTools");
+                openUrl("https://github.com/Agoin-314260/HSTC-Android-Login-and-ScholarTools");
             }
         });
         linkCol.addView(repoLink);
